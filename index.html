@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة طلبات العاملين</title>
+<meta name="theme-color" content="#13212B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="طلبات العاملين">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ، رسمي، واضح — خدمة حكومية يثق بها العامل
+   IDEA: بطاقة معاملة رسمية تُتابَع خطوة بخطوة
+   PICTURE: التطبيق نفسه في وسط الشاشة، بشريط تقدّم ومسار زمني
+   COLOUR and TYPE: حبر داكن، أزرق بترولي رئيسي، لمسة برتقالية للتنبيه؛ IBM Plex Sans Arabic
+   LAYOUT: عمود واحد بعرض الهاتف، رأس داكن، بطاقات بيضاء */
+:root{color-scheme:light dark;
+--bg:light-dark(#E9EDEF,#0C1419);--app:light-dark(#F4F6F7,#111B21);--card:light-dark(#FFFFFF,#18252D);
+--ink:light-dark(#13212B,#E8EEF1);--mute:light-dark(#5A6872,#9AA9B2);--line:light-dark(#DCE2E5,#26353E);
+--pri:light-dark(#0B5C7A,#4FB3D6);--pri-ink:light-dark(#FFFFFF,#061118);--soft:light-dark(#E3EFF3,#1B3340);
+--head:light-dark(#13212B,#0A1217);--warn:#C7661C;--warn-soft:light-dark(#FBEBDD,#3A2516);--ok:light-dark(#1F7A4D,#5BC48E);--ok-soft:light-dark(#E1F2E8,#173327);--err:light-dark(#B42318,#F0857B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.demo{max-width:460px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;font-size:13px;color:var(--mute)}
+.demo button{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:32px;cursor:pointer;color:var(--mute)}
+.app{max-width:460px;min-height:calc(100vh - 48px);margin:0 auto 24px;background:var(--app);position:relative;overflow:hidden}
+@media(min-width:500px){.app{border-radius:28px;box-shadow:0 20px 60px rgba(10,25,35,.18);min-height:820px}}
+.pad{padding:20px}
+.top{display:flex;align-items:center;gap:6px;padding:14px 12px 0}
+.top h1{margin:0;font-size:21px;flex:1}.top .st{font-size:14px;color:var(--mute);padding-inline-end:8px}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:inherit;position:relative}
+.ib:hover{background:var(--soft)}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 20px 0}.prog i{height:5px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--pri)}
+.card{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+h2{font-size:17px;margin:0 0 12px}
+.lbl{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.fld{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;font-size:16px}
+textarea.fld{min-height:100px;resize:vertical}
+.fld:focus,.btn:focus-visible,.ib:focus-visible,.opt:focus-visible,.chip:focus-visible,.q button:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px;border-color:var(--pri)}
+.f{margin-bottom:16px}.f:last-child{margin-bottom:0}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}.bad .fld{border-color:var(--err)}.err{font-size:13px;color:var(--err);margin-top:6px;display:none}.bad .err{display:block}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:600;font-size:16px;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.98)}.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--pri);font-weight:600;white-space:nowrap}
+.pill.w{background:var(--warn-soft);color:var(--warn)}.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;margin-bottom:10px}
+.opt:hover{border-color:var(--pri)}.opt .ic{flex:none;width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--pri);display:grid;place-items:center}
+.opt b{display:block;font-size:17px}.opt small{color:var(--mute);font-size:13px}
+.radio{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
+.radio:has(input:checked){border-color:var(--pri);background:var(--soft);font-weight:600}.radio input{accent-color:var(--pri);width:18px;height:18px;margin:0}
+.ack{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);margin:16px 4px;cursor:pointer}.ack input{width:20px;height:20px;accent-color:var(--pri);margin:2px 0 0;flex:none}
+.file{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mute);font-size:14px;cursor:pointer;padding:8px 12px;text-align:center}
+.file.has{border-style:solid;color:var(--ok);background:var(--ok-soft)}
+.hero{background:var(--head);color:#fff;padding:20px 20px 96px}
+.hero h1{margin:22px 0 2px;font-size:28px;line-height:1.25;text-wrap:balance}.hero p{margin:0;color:#B7C4CC;font-size:15px}
+.float{margin:-76px 16px 0;position:relative}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}.bars i{height:6px;border-radius:3px;background:var(--line)}.bars i.on{background:var(--pri)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{min-height:120px;border-radius:18px;border:1px solid var(--line);background:var(--card);padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-align:start;cursor:pointer;color:var(--ink)}
+.tile.main{grid-column:1/-1;background:var(--pri);color:var(--pri-ink);border:0;min-height:104px}
+.tile b{font-size:16px}.tile svg{opacity:.9}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.muted{color:var(--mute);font-size:14px}
+.list .it{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip.on{background:var(--ink);color:var(--app);border-color:var(--ink);font-weight:600}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;gap:14px;position:relative;padding-bottom:20px}
+.tl li:not(:last-child)::after{content:"";position:absolute;right:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.tl li.d:not(:last-child)::after{background:var(--pri)}
+.dot{flex:none;width:28px;height:28px;border-radius:14px;background:var(--line);display:grid;place-items:center;color:#fff;z-index:1}
+.d .dot{background:var(--pri)}.n .dot{background:var(--card);border:3px solid var(--pri)}
+.tl b{display:block;line-height:28px}
+.msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.m{max-width:85%;padding:10px 14px;border-radius:16px;font-size:15px;background:var(--soft);align-self:flex-start}
+.m.me{align-self:flex-end;background:var(--pri);color:var(--pri-ink)}.m small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.send{display:flex;gap:8px}.send .fld{border-radius:999px}.send .ib{flex:none;width:50px;height:50px;border-radius:25px;background:var(--pri);color:var(--pri-ink)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.q button{width:100%;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:none;border:0;cursor:pointer;text-align:start;font-weight:600}
+.q div{padding:0 16px 16px;color:var(--mute);font-size:15px;display:none}.q.open{border-color:var(--pri)}.q.open div{display:block}.q.open svg{transform:rotate(180deg)}
+.sheet{position:absolute;inset:0;background:rgba(5,12,16,.55);display:flex;align-items:flex-end;z-index:5}
+.sheet>div,.sheet>form{background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:24px 20px 28px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet>div{animation:none}.btn{transition:none}}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--soft);border-top-color:var(--pri);animation:sp 1s linear infinite;margin:8px auto}
+@keyframes sp{to{transform:rotate(1turn)}}
+.empty{text-align:center;color:var(--mute);padding:32px 0}
+.toast{position:absolute;bottom:20px;right:16px;left:16px;background:var(--ink);color:var(--app);border-radius:14px;padding:12px 16px;font-size:14px;z-index:6}
+.badge{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:5px;background:var(--warn);border:2px solid var(--head)}
+
+.docs{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.docs li{background:var(--app);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.docs li small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.docs .fn{color:var(--pri);font-weight:600}
+.rev{background:var(--warn-soft);border-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px}.kv span{color:var(--mute)}.kv b{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;box-shadow:0 8px 24px rgba(10,25,35,.1)}
+.stat{text-align:center}.stat b{display:block;font-size:24px;line-height:1.2;color:var(--pri)}.stat span{font-size:12px;color:var(--mute)}
+.stat.w b{color:var(--warn)}.stat.bad b{color:var(--err)}.stat.ok b{color:var(--ok)}
+.pill.bad{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
+.it.late{border-color:color-mix(in srgb,var(--err) 50%,var(--line))}
+.due{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:14px}.due span:first-child{color:var(--mute)}.due b{flex:1}
+.due.bad{background:color-mix(in srgb,var(--err) 12%,transparent)}
+.act{border:2px solid var(--pri)}
+.res{background:var(--ok-soft);border-color:transparent}.res h2{color:var(--ok)}
+.demo .r{display:flex;gap:6px;flex:none}.demo button{white-space:nowrap}#who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.app.wide,.demo.wide{max-width:1180px}.app.wide{border-radius:20px}
+.dtop{display:flex;align-items:center;gap:10px;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}.dtop h1{margin:0;font-size:24px}
+.dpad{padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.kpi b{display:block;font-size:30px;line-height:1.1;color:var(--pri)}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.w b{color:var(--warn)}.kpi.bad b{color:var(--err)}.kpi.ok b{color:var(--ok)}
+.pipe{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:4px}
+.node{flex:1 0 150px;border-radius:16px;padding:14px;background:var(--soft);display:flex;flex-direction:column;gap:2px;position:relative}
+.node small{color:var(--mute);font-size:13px}.nn{font-size:12px;color:var(--mute)}
+.nc{margin-top:10px;display:flex;align-items:baseline;gap:6px}.nc b{font-size:26px;color:var(--pri)}.nc span{font-size:12px;color:var(--mute)}
+.node.co .nc b{color:var(--warn)}.node.done{background:var(--ok-soft)}.node.done .nc b{color:var(--ok)}
+.arr{flex:none;display:grid;place-items:center;color:var(--mute)}
+.dgrid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:start;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}tbody tr[data-x]{cursor:pointer}tbody tr[data-x]:hover,tr.sel{background:var(--soft)}tr.lt td:first-child{box-shadow:inset -3px 0 0 var(--err)}
+tr.jr td{background:var(--app);padding:14px}
+.journey ol,.log{list-style:none;margin:10px 0;padding:0}.journey li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-bottom:1px dashed var(--line)}.journey li.nx{color:var(--warn);font-weight:600}
+.jt{font-size:12px;color:var(--mute);min-width:130px}
+.fl{display:inline-flex;align-items:center;gap:4px}.fl svg{width:14px;height:14px;color:var(--mute)}
+.who{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--pri);white-space:nowrap}
+.who.worker{background:#E8E6F7;color:#4B3F9E}.who.team,.who.rev{background:var(--soft);color:var(--pri)}.who.sv{background:var(--warn-soft);color:var(--warn)}.who.co{background:#ECEEF0;color:#4A5560}.who.done{background:var(--ok-soft);color:var(--ok)}
+.log li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.scroll{overflow-x:auto}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}tr.jr td{padding-inline-start:10px}tr.jr td::before{display:none}}
+.pol h2{display:flex;gap:10px;align-items:center;font-size:16px;margin:18px 0 6px}.pol h2:first-child{margin-top:0}.pol h2 span{flex:none;width:26px;height:26px;border-radius:13px;background:var(--soft);color:var(--pri);display:grid;place-items:center;font-size:13px}.pol p{margin:0;font-size:15px;line-height:1.8;color:var(--ink)}
+.pol p{margin:0 0 8px}.pol h2{margin-top:22px}.sumc{background:var(--soft);border-color:transparent}.sumc ul{margin:0;padding-inline-start:20px;display:grid;gap:6px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="demo"><span id="who">نسخة تجريبية • بيانات وهمية</span><span class="r"><button id="switch" type="button" hidden>تبديل الحساب</button><button id="reset" type="button">إعادة الضبط</button></span></div>
+<main class="app" id="app" aria-live="polite"></main>
+<script>
+{
+const I={
+back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+down:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+bell:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+id:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/></svg>',
+plus:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+list:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></svg>',
+help:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
+scale:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/></svg>',
+chat:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 18l1-3.5A7 7 0 1 1 9.5 18z"/><path d="M12 9v3M12 15h.01"/></svg>',
+doc:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+check:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+sendI:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4L3 11l7 3 3 7z"/><path d="M10 14l4-4"/></svg>',
+lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+clip:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></svg>'};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const DAY=864e5,today=new Date();today.setHours(0,0,0,0);
+const fmt=t=>new Date(t).toLocaleDateString('ar-KW',{day:'numeric',month:'long'});
+const tm=t=>new Date(t).toLocaleTimeString('ar-KW',{hour:'numeric',minute:'2-digit'});
+const addWork=(t,n)=>{let d=new Date(t);while(n>0){d=new Date(+d+DAY);const w=d.getDay();if(w!==5&&w!==6)n--}return+d};
+const days=n=>n===1?'يوم واحد':n===2?'يومان':n<=10?ar(n)+' أيام':ar(n)+' يوماً';
+const STAGES={complaint:['استلمنا الطلب','أُحيل إلى ناظر العقد','قيد الدراسة مع الشركة','مراجعة الرد لدى المجموعة','الرد النهائي للعامل'],grievance:['استلمنا التظلم','أُحيل إلى ناظر العقد','قيد الدراسة مع الشركة','مراجعة الرد لدى المجموعة','القرار النهائي للعامل']};
+const STATUS=r=>r.closed?['مكتمل','ok']:[['بانتظار الإحالة',''],['لدى ناظر العقد',''],['قيد الدراسة مع الشركة','w'],['بانتظار مراجعة المجموعة','w']][r.stage];
+const WSTEPS=['تم استلام الطلب','طلبك قيد الدراسة','الرد النهائي'];
+const WSTATUS=r=>r.closed?['تم الرد','ok']:r.stage>=1?['قيد الدراسة','w']:['تم الاستلام',''];
+const wpill=r=>{const[a,c]=WSTATUS(r);return `<span class="pill ${c}">${a}</span>`};
+const wtimeline=r=>`<ol class="tl">${WSTEPS.map((t,i)=>{const c=i===0||r.closed?'d':i===1&&r.stage>=1?'n':'';const at=[r.log[0],r.log[1],r.log[4]][i];
+ const sub=c&&at?fmt(at)+' • '+tm(at):i===2?'سيصلك هنا وبإشعار':'';return `<li class="${c}"><span class="dot">${c==='d'?I.check:''}</span><span><b>${t}</b><span class="muted" style="font-size:13px">${sub}</span></span></li>`}).join('')}</ol>`;
+const TYPE={complaint:'شكوى',grievance:'تظلم'};
+const COMPANIES=['شركة الخليج للمقاولات','الشركة الوطنية للخدمات النفطية','شركة البحر للصيانة الصناعية','أخرى'];
+const SV=[{id:'sv1',name:'م. خالد الرشيدي',contract:'عقد صيانة المرافق'},{id:'sv2',name:'م. نورة المطيري',contract:'عقد الخدمات المساندة'}];
+const ME_SV='sv1',WORKER='عبدالله سالم العنزي';
+const WHO={worker:'العامل',team:'فريق عمل خدمات العاملين - تكويت العقود',sv:'ناظر العقد'};
+const CREDS={sv:{u:'nazer',p:'nazer2026'},team:{u:'team',p:'group2026'}};
+const FAQ=[
+{c:'pay',q:'متى يُصرف الراتب، وماذا أفعل إذا تأخر؟',a:'يُصرف الراتب في الموعد المحدد في عقدك مع الشركة. إذا تأخر أكثر من سبعة أيام، قدّم شكوى واختر موضوع «الأجور والمستحقات».'},
+{c:'pay',q:'هل يحق للشركة خصم الراتب دون إنذار؟',a:'لا يكون الخصم إلا بقرار مكتوب ومبرر. إذا خُصم من راتبك دون إخطار، قدّم تظلماً وأرفق كشف الراتب.'},
+{c:'disc',q:'ما الفرق بين التظلم والشكوى؟',a:'التظلم اعتراض على قرار صدر بحقك، مثل جزاء أو خصم أو إنهاء خدمة. الشكوى عن مشكلة تواجهها في عملك، مثل تأخر الراتب أو بيئة العمل.'},
+{c:'disc',q:'ما مدة التظلم من الجزاء؟',a:'يُقدَّم التظلم خلال ستين (٦٠) يوماً من تاريخ الإخطار بالقرار أو العلم به، مؤيداً بالمستندات.'},
+{c:'flow',q:'ماذا يحدث بعد تقديم طلبي؟',a:'يمر طلبك بثلاث مراحل: تم استلام الطلب، ثم طلبك قيد الدراسة، ثم الرد النهائي. يصلك إشعار عند كل مرحلة، ويمكنك متابعة طلبك ومراسلة الفريق من «طلباتي».'}];;
+const CATS=[['pay','الأجور'],['disc','الجزاءات والتظلم'],['flow','مسار الطلب']];
+const H=(n)=>+today-n*DAY;
+const seed=()=>({role:null,phone:'98765432',company:'',contract:'',notes:[
+ {to:'worker',t:'طلبك WK-2026-0142 قيد الدراسة',at:H(6)+40e6,read:false},
+ {to:'sv',t:'أُحيل إليك طلب جديد WK-2026-0149',at:H(1)+30e6,read:false},
+ {to:'team',t:'طلب جديد WK-2026-0151 بانتظار الإحالة',at:H(0)+28e6,read:false}],reqs:[
+{id:'WK-2026-0142',worker:WORKER,company:COMPANIES[0],contract:'4471',type:'complaint',title:'تأخر صرف الراتب',at:H(9)+33e6,stage:2,sv:'sv1',due:addWork(+today,2),log:[H(9)+33e6,H(8)+36e6,H(6)+40e6],
+ fields:[['الموضوع','الأجور والمستحقات'],['ماذا حدث؟','لم يُصرف راتب شهر أكتوبر حتى الآن.'],['متى بدأت؟','١ نوفمبر'],['المطلوب','صرف الراتب المتأخر']],
+ msgs:[{by:'sv',t:'تواصلنا مع الشركة، وأفادت بأن الصرف مجدول هذا الأسبوع. سنؤكد لك الموعد.',at:H(1)+43e6}]},
+{id:'WK-2026-0149',worker:'سعد محمد الهاجري',company:COMPANIES[1],contract:'5120',type:'grievance',title:'خصم من الراتب',at:H(2)+31e6,stage:1,sv:'sv1',due:addWork(+today,5),log:[H(2)+31e6,H(1)+30e6],
+ fields:[['نوع القرار','خصم من الراتب'],['رقم القرار','خ/٢٠٢٦/٨٤'],['تاريخ القرار','١٣ نوفمبر'],['تاريخ العلم بالقرار','١٥ نوفمبر'],['أسباب التظلم','خُصم يومان بسبب غياب، وكنت في إجازة مرضية معتمدة.'],['المرفق','قرار-الخصم.pdf']],
+ msgs:[]},
+{id:'WK-2026-0151',worker:'فهد ناصر العجمي',company:COMPANIES[2],contract:'',type:'complaint',title:'عدم توفير معدات السلامة',at:H(0)+28e6,stage:0,log:[H(0)+28e6],
+ fields:[['الموضوع','بيئة العمل والسلامة'],['ماذا حدث؟','لم تُصرف لنا خوذ وأحذية السلامة منذ بداية العقد.'],['متى بدأت؟','١ أكتوبر'],['المطلوب','توفير معدات السلامة']],msgs:[]},
+{id:'WK-2026-0097',worker:WORKER,company:COMPANIES[0],contract:'4471',type:'grievance',title:'إنذار كتابي',at:H(40)+30e6,stage:4,closed:true,sv:'sv1',due:H(33),log:[H(40)+30e6,H(39)+30e6,H(37)+30e6,H(34)+30e6,H(33)+30e6],
+ svReply:{o:'قُبل التظلم وأُلغي القرار',t:'ثبت من كشف المهام أن العامل كان مكلّفاً بمهمة خارج الموقع، وأوصي بإلغاء الإنذار.',at:H(34)+30e6},docs:[{kind:'file',t:'كشف-المهام-سبتمبر.pdf',at:H(35)+30e6},{kind:'note',t:'تواصلت مع مشرف الموقع وأكد التكليف.',at:H(35)+31e6}],
+ fields:[['نوع القرار','جزاء تأديبي'],['رقم القرار','ج/٢٠٢٦/٣١٢'],['تاريخ القرار','٢ سبتمبر'],['تاريخ العلم بالقرار','٣ سبتمبر'],['أسباب التظلم','الإنذار صدر عن تأخير في يوم كنت فيه في مهمة عمل خارج الموقع بتكليف من المشرف.'],['المرفق','الإنذار.pdf']],
+ result:{o:'قُبل التظلم وأُلغي القرار',t:'ثبت أن العامل كان في مهمة عمل مكلّف بها، وأُلغي الإنذار من ملفه.'},
+ msgs:[{by:'team',t:'الرد النهائي: قُبل التظلم وأُلغي القرار — ثبت أن العامل كان في مهمة عمل مكلّف بها، وأُلغي الإنذار من ملفه.',at:H(33)+30e6}]},
+{id:'WK-2026-0138',worker:'ناصر حمد المطيري',company:COMPANIES[1],contract:'5120',type:'complaint',title:'عدم صرف بدل العمل الإضافي',at:H(12)+30e6,stage:3,sv:'sv1',due:H(2),log:[H(12)+30e6,H(11)+30e6,H(9)+30e6,H(1)+40e6],
+ fields:[['الموضوع','الأجور والمستحقات'],['ماذا حدث؟','عملت ساعات إضافية في أكتوبر ولم يُصرف بدلها.'],['متى بدأت؟','١ أكتوبر'],['المطلوب','صرف بدل العمل الإضافي']],
+ svReply:{o:'تمت معالجة الطلب',t:'راجعنا سجل الحضور مع الشركة، وأقرت بالساعات وستصرف البدل مع راتب هذا الشهر.',at:H(1)+40e6},
+ docs:[{kind:'file',t:'سجل-الحضور-أكتوبر.pdf',at:H(2)+30e6},{kind:'note',t:'الشركة أرسلت تعهداً مكتوباً بالصرف.',at:H(1)+38e6}],msgs:[]}]});
+let S;try{S=JSON.parse(localStorage.getItem('wk-demo5'))}catch(e){}
+if(!S||!S.reqs)S=seed();
+const save=()=>{try{localStorage.setItem('wk-demo5',JSON.stringify(S))}catch(e){}};
+const svName=id=>(SV.find(x=>x.id===id)||{}).name||'';
+const note=(to,t)=>S.notes.push({to,t,at:Date.now(),read:false});
+const app=document.getElementById('app');
+let V={v:S.role==='worker'&&!S.policyAt?'policy':S.role?{worker:'home',sv:'svHome',team:'tmHome'}[S.role]:'login'},sheet='',toastT;
+const go=(v,x={})=>{V={v,...x};sheet='';render();window.scrollTo(0,0)};
+const toast=t=>{clearTimeout(toastT);app.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;app.append(d);toastT=setTimeout(()=>d.remove(),2600)};
+const top=(t,back,step)=>`<div class="top"><button class="ib" data-go="${back}" aria-label="رجوع">${I.back}</button><h1>${t}</h1>${step?`<span class="st">${ar(step)} من ٣</span>`:''}</div>${step?`<div class="prog">${[1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`:''}`;
+const field=(id,label,inner,hint,err)=>`<div class="f" id="f-${id}"><label class="lbl" for="${id}">${label}</label>${inner}${hint?`<div class="hint">${hint}</div>`:''}${err?`<div class="err">${err}</div>`:''}</div>`;
+const pill=r=>{const[s,c]=STATUS(r);return `<span class="pill ${c}">${s}</span>`};
+const late=r=>!r.closed&&r.stage<3&&r.due&&r.due<+today;
+const dueTxt=r=>{if(r.closed||r.stage>=3||!r.due)return'';const d=Math.round((r.due-+today)/DAY);return d<0?`<span class="pill bad">متأخر ${days(-d)}</span>`:`<span class="muted" style="font-size:13px">باقي ${days(Math.max(d,0)||1)}</span>`};
+const timeline=r=>{const st=STAGES[r.type];return `<ol class="tl">${st.map((t,i)=>{const c=r.closed||i<=r.stage?'d':i===r.stage+1?'n':'';const sub=r.log[i]?fmt(r.log[i])+' • '+tm(r.log[i]):c==='n'?'المرحلة الحالية':'';return `<li class="${c}"><span class="dot">${c==='d'?I.check:''}</span><span><b>${t}</b><span class="muted" style="font-size:13px">${sub}</span></span></li>`}).join('')}</ol>`};
+const thread=(r,me)=>`<div class="msgs">${r.msgs.filter(m=>me!=='worker'||!m.t.startsWith('أحلنا')).map(m=>`<div class="m ${m.by===me?'me':''}"><small style="margin:0 0 2px;opacity:.85;font-weight:600">${m.by===me?'أنت':me==='worker'?WHO.team:WHO[m.by]}</small>${esc(m.t)}<small>${fmt(m.at)} • ${tm(m.at)}</small></div>`).join('')||'<p class="muted" style="margin:0">لا توجد رسائل بعد.</p>'}</div>`;
+const docsList=r=>(r.docs&&r.docs.length)?`<ul class="docs">${r.docs.map(d=>`<li>${d.kind==='file'?`<span class="fn">📎 ${esc(d.t)}</span>`:esc(d.t)}<small>${d.kind==='file'?'مستند':'ملاحظة'} من ناظر العقد • ${fmt(d.at)} • ${tm(d.at)}</small></li>`).join('')}</ul>`:'<p class="muted" style="margin:0 0 12px">لا توجد مستندات أو ملاحظات بعد.</p>';
+const svReplyCard=r=>r.svReply?`<div class="card rev" style="margin-top:14px"><h2 style="margin-bottom:6px">رد ناظر العقد: ${esc(r.svReply.o)}</h2><p style="margin:0">${esc(r.svReply.t)}</p>${r.svReply.file?`<p style="margin:8px 0 0" class="muted">📎 ${esc(r.svReply.file)}</p>`:''}<p class="muted" style="margin:8px 0 0;font-size:13px">رُفع للمجموعة ${fmt(r.svReply.at)} • ${tm(r.svReply.at)}</p></div>`:'';
+const details=r=>`<div class="card" style="margin-top:14px"><h2>تفاصيل الطلب</h2><div class="kv"><span>مقدم الطلب</span><b>${esc(r.worker)}</b><span>الشركة</span><b>${esc(r.company)}</b>${r.contract?`<span>رقم العقد</span><b>${esc(ar(r.contract))}</b>`:''}${r.fields.map(([k,v])=>`<span>${esc(k)}</span><b>${esc(v)}</b>`).join('')}</div></div>`;
+const reqRow=(r,role)=>`<button class="it ${late(r)?'late':''}" data-open="${r.id}"><div class="row"><b>${TYPE[r.type]} – ${esc(r.title)}</b>${role==='worker'?wpill(r):pill(r)}</div><div class="row" style="margin-top:6px"><span class="muted" style="font-size:13px"><span dir="ltr">${r.id}</span>${role==='worker'?' • '+fmt(r.at):' • '+esc(r.worker)}</span>${role==='worker'?'':dueTxt(r)}</div></button>`;
+const hero=(title,sub,role)=>{const unread=S.notes.some(n=>n.to===role&&!n.read);return `<div class="hero"><div class="row"><span style="font-weight:600;color:#DCE4E8">${role==='worker'?'طلبات العاملين – تكويت العقود':role==='sv'?'بوابة ناظر العقد':'بوابة الفريق – تكويت العقود'}</span><button class="ib" id="bell" aria-label="الإشعارات" style="color:#fff;border:1px solid #33454F">${I.bell}${unread?'<span class="badge"></span>':''}</button></div><h1>${title}</h1><p>${sub}</p></div>`};
+const stats=L=>`<div class="stats">${L.map(([n,t,c])=>`<div class="stat ${c||''}"><b>${ar(n)}</b><span>${t}</span></div>`).join('')}</div>`;
+
+
+const P={worker:'العامل',team:'المجموعة',sv:'ناظر العقد',co:'الشركة',rev:'مراجعة المجموعة'};
+const events=r=>{const E=[];const L=r.log;
+ if(L[0])E.push({at:L[0],f:'worker',t:'team',a:'تقديم '+TYPE[r.type]});
+ if(L[1])E.push({at:L[1],f:'team',t:'sv',a:'إحالة إلى '+svName(r.sv)});
+ if(L[2])E.push({at:L[2],f:'sv',t:'co',a:'بدء الدراسة مع الشركة'});
+ r.msgs.forEach(m=>{if(m.t.startsWith('الرد النهائي'))return;if(m.by==='team'&&m.t.startsWith('أحلنا'))return;E.push({at:m.at,f:m.by,t:m.by==='worker'?(r.sv?'sv':'team'):'worker',a:'رسالة: '+m.t.slice(0,48)+(m.t.length>48?'…':'')})});
+ (r.docs||[]).forEach(d=>E.push({at:d.at,f:'sv',t:'team',a:(d.kind==='file'?'مستند: ':'ملاحظة: ')+d.t.slice(0,40)}));
+ if(L[3])E.push({at:L[3],f:'sv',t:'team',a:'رفع الرد للمراجعة: '+(r.svReply?r.svReply.o:'')});
+ if(L[4])E.push({at:L[4],f:'team',t:'worker',a:'الرد النهائي: '+(r.result?r.result.o:'')});
+ return E.sort((a,b)=>a.at-b.at)};
+const where=r=>r.closed?'worker':r.stage===0?'team':r.stage===1?'sv':r.stage===2?'co':'rev';
+const AR='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="إلى"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const flow=e=>`<span class="fl"><span class="who ${e.f}">${P[e.f]}</span>${AR}<span class="who ${e.t}">${P[e.t]}</span></span>`;
+const views={
+login:()=>`<div style="background:var(--head);color:#fff;min-height:inherit;padding:60px 24px 28px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<div style="width:88px;height:88px;border-radius:26px;background:#fff;color:#0B5C7A;display:grid;place-items:center;font-weight:700;font-size:15px">الشعار</div>
+<h1 style="margin:24px 0 6px;font-size:30px;line-height:1.2">منصة طلبات العاملين</h1>
+<p style="margin:0;color:#B7C4CC">قدّم طلبك وتابعه حتى يصلك الرد</p>
+<button class="btn" id="hawiyati" style="margin-top:32px;background:#fff;color:#13212B">${I.id} دخول العامل عبر هويتي</button>
+<div style="margin-top:24px;width:100%;background:#1D2E39;border-radius:18px;padding:18px;text-align:start">
+<b style="display:block;margin-bottom:4px">كيف يتم الدخول؟</b>
+${['اضغط «دخول العامل عبر هويتي»','وافق ببصمتك في تطبيق هويتي','تدخل مباشرة دون تسجيل'].map((t,i)=>`<div style="display:flex;gap:12px;align-items:center;margin-top:10px;color:#DCE4E8;font-size:15px"><span style="flex:none;width:30px;height:30px;border-radius:15px;background:#2E4351;display:grid;place-items:center;font-weight:700">${ar(i+1)}</span>${t}</div>`).join('')}</div>
+<div style="margin-top:28px;width:100%;text-align:start"><div style="color:#9FB0BA;font-size:13px;margin-bottom:10px">بوابة الجهات</div>
+<div style="display:grid;gap:10px"><button class="btn" data-role="sv" style="background:#1D2E39;color:#fff;border:1px solid #33454F;font-size:15px">دخول ناظر العقد</button><button class="btn" data-role="team" style="background:#1D2E39;color:#fff;border:1px solid #33454F;font-size:15px">دخول فريق عمل خدمات العاملين - تكويت العقود</button></div></div>
+<p style="display:flex;gap:8px;align-items:center;color:#9FB0BA;font-size:13px;margin:20px 0 0">${I.lock} البيانات سرية، وتُستخدم للتحقق فقط.</p>
+<p style="margin-top:auto;color:#7F919C;font-size:13px">مجموعة العمالة الكويتية بالعقود والمحتوى المحلي</p></div>`,
+
+
+policy:()=>{const first=!S.policyAt;const A=[
+['التعريفات',['يكون للكلمات والعبارات الآتية، أينما وردت في هذه السياسة، المعاني المبينة قرين كل منها ما لم يدل سياق النص على خلاف ذلك:',
+ '«المنصة»: منصة طلبات العاملين الإلكترونية، بما تشمله من موقع وتطبيقات وخدمات مرتبطة بها.',
+ '«المجموعة»: مجموعة العمالة الكويتية بالعقود والمحتوى المحلي، بصفتها الجهة المشرفة على المنصة والمسؤولة عن تلقي الطلبات ومتابعتها.',
+ '«العامل» أو «المستخدم»: كل عامل كويتي مندرج ضمن برنامج التكويت في العقود المبرمة مع شركة نفط الكويت، يستخدم المنصة لتقديم طلب أو متابعته.',
+ '«الشركة»: صاحب العمل المتعاقد الذي يعمل العامل لديه بموجب العقد.',
+ '«الطلب»: كل تظلم أو شكوى يقدمها العامل عبر المنصة، بما في ذلك مرفقاته وما يتصل به من مراسلات.',
+ '«التظلم»: طلب يعترض فيه العامل على قرار أو إجراء صدر بحقه.',
+ '«الشكوى»: طلب يعرض فيه العامل مشكلة أو مخالفة تتصل بعمله أو ببيئة العمل.',
+ '«البيانات الشخصية»: كل بيان يتعلق بالعامل ويحدد هويته أو يجعلها قابلة للتحديد، بطريق مباشر أو غير مباشر.',
+ '«الجهات المختصة»: الجهات التي يلزم إطلاعها على الطلب لدراسته ومعالجته، في حدود ما يقتضيه ذلك.']],
+['نطاق السياسة وقبولها',['١. تسري هذه السياسة على كل استخدام للمنصة، وتُعد مع شروط الاستخدام الواردة فيها اتفاقاً ملزماً بين العامل والمجموعة.',
+ '٢. يُعد تأشير العامل على خانة الموافقة إلكترونياً قبولاً صريحاً منه لأحكام هذه السياسة، ويُعتد بهذا القبول وفقاً لأحكام القانون رقم (20) لسنة 2014 في شأن المعاملات الإلكترونية.',
+ '٣. لا يجوز استخدام المنصة لمن لا يوافق على هذه السياسة.']],
+['الغرض من المنصة وحدودها',['١. تهدف المنصة إلى تمكين العامل من تقديم التظلمات والشكاوى المتعلقة بعمله، ومتابعة مراحل دراستها، وتلقي الرد عليها.',
+ '٢. المنصة وسيلة لتنظيم تلقي الطلبات ومتابعتها، ولا تُعد جهة قضائية، ولا يُعد ما يصدر عنها رأياً قانونياً أو حكماً ملزماً للغير.',
+ '٣. لا يترتب على استخدام المنصة إسقاط أي حق للعامل، ولا يحول دون لجوئه إلى الجهات الإدارية أو القضائية المختصة، أو سلوكه أي طريق قانوني آخر مقرر له، ومنها ما يقرره القانون رقم (6) لسنة 2010 في شأن العمل في القطاع الأهلي.',
+ '٤. يتحمل العامل وحده مسؤولية مراعاة المواعيد المقررة قانوناً للجوء إلى تلك الجهات، ولا يقطع تقديم الطلب عبر المنصة تلك المواعيد ما لم ينص القانون على خلاف ذلك.']],
+['البيانات التي نجمعها',['تجمع المنصة البيانات الآتية فقط، وبالقدر اللازم لتحقيق أغراضها:',
+ '١. بيانات الهوية: الاسم والرقم المدني، وتُستمد من خدمة «هويتي» لغرض التحقق من الهوية.',
+ '٢. بيانات التواصل: رقم الهاتف، والبريد الإلكتروني إن قدمه العامل.',
+ '٣. بيانات العمل: اسم الشركة ورقم العقد.',
+ '٤. بيانات الطلب: نوعه وموضوعه وتفاصيله، وبيانات القرار المتظلم منه، والمرفقات، والمراسلات.',
+ '٥. بيانات الاستخدام: تواريخ وأوقات الدخول وتقديم الطلبات وتحديثها، لأغراض الأمن والتوثيق.']],
+['أغراض معالجة البيانات وأسسها',['١. تُعالج البيانات الشخصية للأغراض الآتية حصراً: التحقق من هوية العامل، وتسجيل الطلب ودراسته ومعالجته، والتواصل مع العامل بشأنه، وإعداد إحصاءات مجمّعة لا تكشف هوية أحد بغرض تطوير الخدمة، والوفاء بالالتزامات القانونية.',
+ '٢. لا تُعالج البيانات لأي غرض آخر لا يتفق مع هذه الأغراض إلا بموافقة العامل أو بموجب نص قانوني.',
+ '٣. تلتزم المجموعة بمبدأ الحد الأدنى من البيانات، فلا تطلب إلا ما هو لازم للغرض المحدد.']],
+['الإفصاح عن البيانات',['١. لا تفصح المجموعة عن بيانات العامل أو طلبه إلا للجهات المختصة، وبالقدر الذي تقتضيه دراسة الطلب ومعالجته.',
+ '٢. يقر العامل بأن دراسة الطلب قد تستلزم إطلاع الشركة على مضمونه وعلى اسمه، متى كان ذلك ضرورياً لمعالجته، وتراعي المجموعة في ذلك الحد من الإفصاح قدر الإمكان.',
+ '٣. يجوز الإفصاح عن البيانات متى طلبتها جهة قضائية أو رسمية مختصة وفقاً للقانون.',
+ '٤. لا تبيع المجموعة البيانات ولا تؤجرها ولا تتيحها لأي غرض تجاري أو تسويقي.']],
+['السرية وحماية مقدم الطلب',['١. تُعامل الطلبات وبياناتها معاملة سرية، ويلتزم كل من يطلع عليها بحكم عمله بالمحافظة على سريتها.',
+ '٢. تلتزم المجموعة، في حدود اختصاصها، بألا يكون تقديم الطلب بحسن نية سبباً في المساس بحقوق العامل أو بمركزه الوظيفي.',
+ '٣. إذا تعرض العامل لأي إجراء يرى أنه اتُّخذ بسبب تقديمه طلباً، فله أن يبلغ المجموعة عبر المنصة، وتتولى المجموعة دراسة البلاغ واتخاذ ما تراه لازماً في حدود صلاحياتها، دون إخلال بحقه في اللجوء إلى الجهات المختصة.']],
+['التزامات العامل',['يلتزم العامل بما يأتي:',
+ '١. صحة البيانات والمستندات التي يقدمها واكتمالها، ويتحمل وحده المسؤولية القانونية المترتبة على تقديم بيانات أو مستندات غير صحيحة أو مزورة.',
+ '٢. استخدام المنصة للأغراض المخصصة لها فقط، وبحسن نية.',
+ '٣. عدم تضمين الطلب أو المراسلات أي عبارات مسيئة أو تشهيرية، أو بيانات شخصية لغيره إلا بالقدر اللازم لعرض طلبه.',
+ '٤. عدم تمكين الغير من استخدام حسابه، وإبلاغ المجموعة فوراً عند الاشتباه في أي استخدام غير مشروع له.',
+ '٥. عدم القيام بأي فعل من شأنه الإضرار بالمنصة أو بأنظمتها أو الدخول غير المشروع إليها، مع العلم بأن ذلك قد يشكل جريمة وفقاً للقانون رقم (63) لسنة 2015 في شأن مكافحة جرائم تقنية المعلومات.']],
+['المواعيد والإجراءات',['١. يُقدَّم التظلم خلال ستين (60) يوماً من تاريخ إخطار العامل بالقرار أو علمه به علماً يقينياً، ولا يُقبل التظلم المقدم بعد انقضاء هذا الميعاد.',
+ '٢. لا يترتب على تقديم التظلم وقف تنفيذ القرار المتظلم منه، ما لم يُقرر خلاف ذلك.',
+ '٣. يُعتد بالتاريخ والوقت المسجلين في المنصة لتقديم الطلب، ويُعدان قرينة على تاريخ التقديم.',
+ '٤. مواعيد الرد الظاهرة في المنصة مواعيد استرشادية، ولا يترتب على تجاوزها قبول الطلب أو رفضه ضمناً.']],
+['المرفقات والمستندات',['١. يكون إرفاق المستندات اختيارياً ما لم يُنص على خلاف ذلك، غير أن عدم إرفاقها قد يؤثر في دراسة الطلب.',
+ '٢. يقر العامل بأن له الحق في تقديم المستندات التي يرفقها، وبأنها لا تتضمن ما يحظر القانون تداوله.']],
+['أمن المعلومات',['١. تتخذ المجموعة التدابير التقنية والتنظيمية المناسبة لحماية البيانات من الفقد أو الإتلاف أو الوصول أو الإفصاح غير المصرح به.',
+ '٢. يقتصر الوصول إلى الطلبات على المختصين بدراستها، وتُسجل عمليات الاطلاع والتعديل عليها.',
+ '٣. مع بذل العناية اللازمة، لا يمكن ضمان الأمان المطلق لأي نظام إلكتروني، وتلتزم المجموعة بإخطار العامل دون تأخير غير مبرر إذا تعرضت بياناته لاختراق يُرجَّح أن يمس حقوقه.']],
+['الاحتفاظ بالبيانات وإتلافها',['تُحفظ البيانات طوال مدة معالجة الطلب، ثم للمدة اللازمة للوفاء بالالتزامات القانونية والتنظيمية أو لحفظ الحقوق، وتُتلف بعد ذلك بطريقة آمنة، أو تُحوَّل إلى بيانات إحصائية لا تكشف الهوية.']],
+['حقوق العامل',['للعامل الحقوق الآتية، ويمارسها بمراسلة المجموعة عبر المنصة:',
+ '١. الاطلاع على طلباته وعلى بياناته المحفوظة.',
+ '٢. طلب تصحيح أي بيانات غير صحيحة أو استكمال الناقص منها.',
+ '٣. الاستفسار عن كيفية معالجة بياناته والجهات التي أُطلعت عليها.',
+ '٤. سحب طلبه قبل صدور الرد النهائي، مع بقاء ما تم من إجراءات صحيحاً.',
+ '٥. سحب موافقته على هذه السياسة، مع علمه بأن ذلك يحول دون استمرار تقديم خدمات المنصة له، ولا يمس ما تحتفظ به المجموعة من بيانات وفقاً للمادة السابقة.']],
+['الإشعارات والمراسلات',['يُعد كل إشعار أو رسالة تُوجَّه إلى العامل عبر المنصة أو على رقم الهاتف المسجل فيها منتجاً لآثاره من تاريخ إرساله، ويلتزم العامل بتحديث رقم هاتفه عند تغييره.']],
+['حدود المسؤولية',['١. لا تكون المجموعة مسؤولة عن أي ضرر ينشأ عن عدم صحة البيانات التي يقدمها العامل، أو عن سوء استخدامه لحسابه، أو عن انقطاع الخدمة لأسباب خارجة عن إرادتها.',
+ '٢. لا تُعد المجموعة طرفاً في علاقة العمل بين العامل والشركة، ولا يُعد تلقيها الطلب إقراراً بصحة ما ورد فيه.']],
+['القانون الواجب التطبيق',['تخضع هذه السياسة لقوانين دولة الكويت وتُفسر وفقاً لها، وتختص محاكم دولة الكويت بنظر أي نزاع ينشأ عنها.']],
+['تعديل السياسة',['يجوز للمجموعة تعديل هذه السياسة، ويُخطَر العامل بأي تعديل جوهري عند دخوله التالي إلى المنصة، ويُعد استمراره في استخدامها بعد الإخطار قبولاً بالتعديل.']],
+['أحكام ختامية',['١. إذا قُضي ببطلان أي حكم من أحكام هذه السياسة، فلا يمس ذلك صحة سائر أحكامها.',
+ '٢. يُعتد بالنص العربي لهذه السياسة عند الاختلاف مع أي ترجمة لها.']]];
+const sum=['تستخدم المنصة بياناتك لدراسة طلبك والتواصل معك فقط، ولا تُباع ولا تُستخدم لأي غرض تجاري.','لا يطلع على طلبك إلا المختصون بدراسته، وقد يلزم إطلاع الشركة على مضمونه لمعالجته.','تقديم طلبك بحسن نية لا يجوز أن يكون سبباً في الإضرار بك.','أنت مسؤول عن صحة ما تقدمه من بيانات ومستندات.','يُقدَّم التظلم خلال ٦٠ يوماً من علمك بالقرار، والمنصة لا تمنعك من اللجوء إلى الجهات الرسمية.'];
+return `<div class="top">${first?'':`<button class="ib" data-go="home" aria-label="رجوع">${I.back}</button>`}<h1 style="${first?'padding-inline-start:12px':''}">سياسة الاستخدام والخصوصية</h1></div>
+<div class="pad"><p class="muted" style="margin:0 4px 14px">${first?'قبل أن تبدأ، اقرأ الأحكام التي تنظم استخدامك للمنصة وتعاملنا مع بياناتك.':'وافقت على هذه السياسة في '+fmt(S.policyAt)+'.'}</p>
+<div class="card sumc"><h2>باختصار</h2><ul>${sum.map(x=>`<li>${x}</li>`).join('')}</ul><p class="muted" style="font-size:13px;margin:8px 0 0">هذا الملخص للتوضيح، والعبرة بنص المواد أدناه.</p></div>
+<div class="card pol" style="margin-top:14px"><p class="muted" style="margin:0 0 6px;font-size:13px">الإصدار ١٫٠ • تاريخ السريان: نوفمبر ٢٠٢٦</p>
+<p>تضع مجموعة العمالة الكويتية بالعقود والمحتوى المحلي هذه السياسة لتنظيم استخدام منصة طلبات العاملين، وبيان الأحكام التي تحكم جمع البيانات الشخصية ومعالجتها وحمايتها، والحقوق والالتزامات المتبادلة بين المجموعة ومستخدمي المنصة.</p>
+${A.map(([h,ps],i)=>`<h2><span>${ar(i+1)}</span>المادة (${ar(i+1)}): ${h}</h2>${ps.map(p=>`<p>${p.replace(/\d+/g,m=>ar(m))}</p>`).join('')}`).join('')}
+<p class="muted" style="font-size:13px;margin:18px 0 0">مجموعة العمالة الكويتية بالعقود والمحتوى المحلي</p></div>
+${first?`<label class="ack" id="f-pol"><input type="checkbox" id="polok"> أقر بأنني قرأت سياسة الاستخدام والخصوصية وفهمت أحكامها، وأوافق عليها.</label><button class="btn" id="polgo">موافق ومتابعة</button><button class="btn ghost" id="polno" style="margin-top:10px">لا أوافق</button>`:''}</div>`},
+
+/* ---------- worker ---------- */
+home:()=>{const mine=S.reqs.filter(r=>r.worker===WORKER);const open=mine.filter(r=>!r.closed).sort((a,b)=>b.at-a.at)[0];
+return hero('مرحباً، عبدالله',S.company?esc(S.company)+(S.contract?' • عقد رقم '+esc(ar(S.contract)):''):'قدّم طلبك وتابعه حتى يصلك الرد','worker')+`
+<div class="float">${open?`<button class="card" data-open="${open.id}" style="display:block;width:100%;text-align:start;cursor:pointer;box-shadow:0 8px 24px rgba(10,25,35,.1)">
+<div class="row"><span class="muted">طلبك المفتوح</span>${wpill(open)}</div>
+<div style="font-size:19px;font-weight:700;margin-top:8px">${TYPE[open.type]} – ${esc(open.title)}</div>
+<div class="bars" style="grid-template-columns:repeat(3,1fr)">${WSTEPS.map((_,i)=>`<i class="${i===0||i===1&&open.stage>=1?'on':''}"></i>`).join('')}</div>
+<div class="row muted" style="font-size:13px"><span>رقم الطلب ${open.id}</span>${open.due?`<span>الرد المتوقع: <b style="color:var(--ink)">${fmt(open.due)}</b></span>`:''}</div></button>`:`<div class="card" style="text-align:center"><b>لا توجد طلبات مفتوحة</b><div class="muted">عندك مشكلة أو قرار تعترض عليه؟ قدّم طلبك الآن.</div></div>`}</div>
+<div class="pad"><h2 style="margin-top:8px">ماذا تريد أن تفعل؟</h2><div class="tiles">
+<button class="tile main" data-go="step1">${I.plus}<b>تقديم طلب جديد</b></button>
+<button class="tile" data-go="mine">${I.list}<b>طلباتي <span class="muted">(${ar(mine.length)})</span></b></button>
+<button class="tile" data-go="faq">${I.help}<b>الإجابات الجاهزة</b></button></div>
+<button data-go="policy" style="display:block;margin:20px auto 0;background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px">سياسة الاستخدام والخصوصية</button></div>`},
+
+step1:()=>`${top('تقديم طلب','home',1)}<div class="pad">
+<div class="card"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">بياناتك</h2><span class="pill ok">${I.check} من هويتي</span></div>
+<div class="row" style="margin-bottom:16px"><b>${WORKER}</b><span class="muted" dir="ltr">••••••••٢٨٩٠</span></div>
+${field('phone','رقم الهاتف *',`<input class="fld" id="phone" type="tel" inputmode="numeric" maxlength="8" dir="ltr" style="text-align:right" placeholder="9xxxxxxx" value="${esc(S.phone)}">`,'نرسل لك عليه إشعارات الطلب.','أدخل رقم هاتف كويتي من ٨ أرقام.')}
+<div class="g2">${field('company','اسم الشركة *',`<input class="fld" id="company" placeholder="اكتب اسم الشركة" autocomplete="organization" value="${esc(S.company)}">`,'','اكتب اسم الشركة.')}
+${field('contract','رقم العقد *',`<input class="fld" id="contract" placeholder="مثال: 4471" value="${esc(S.contract)}">`,'','رقم العقد مطلوب.')}</div></div>
+<h2 style="margin:24px 4px 12px">ماذا تريد أن تقدم؟</h2>
+${[['grievance',I.scale,'تظلم','على قرار صدر بحقك'],['complaint',I.chat,'شكوى','على مشكلة في عملك']].map(([k,ic,t,s])=>`<button class="opt" data-type="${k}"><span class="ic">${ic}</span><span style="flex:1"><b>${t}</b><small>${s}</small></span>${I.chev}</button>`).join('')}</div>`,
+
+grievance:()=>`${top('تقديم تظلم','step1',2)}<form class="pad" id="frm" novalidate>
+<p class="muted" style="margin:0 4px 12px">يُقدَّم خلال ٦٠ يوماً من علمك بالقرار.</p><div class="card">
+${field('dtype','نوع القرار *',`<select class="fld" id="dtype"><option value="">اختر</option><option>جزاء تأديبي</option><option>خصم من الراتب</option><option>إنهاء خدمة</option><option>نقل</option><option>أخرى</option></select>`,'','اختر نوع القرار.')}
+<div class="g2">${field('dno','رقم القرار *',`<input class="fld" id="dno" placeholder="مثال: ج/٢٠٢٦/١٢٠">`,'','أدخل رقم القرار.')}
+${field('ddate','تاريخ القرار *',`<input class="fld" id="ddate" type="date">`,'','أدخل تاريخ القرار.')}</div>
+${field('known','تاريخ علمك بالقرار *',`<input class="fld" id="known" type="date">`,'<span id="left"></span>','أدخل التاريخ.')}
+${field('why','أسباب التظلم *',`<textarea class="fld" id="why" placeholder="اذكر أسباب تظلمك من القرار"></textarea>`,'','اكتب أسباب التظلم.')}
+<div class="f" id="f-att"><label class="file" id="fl">${I.clip}<span>إرفاق صورة القرار (اختياري)</span><input type="file" id="att" hidden></label></div></div>
+<label class="ack" id="f-ack"><input type="checkbox" id="ack"> أقر بصحة البيانات، وأعلم أن التظلم لا يوقف تنفيذ القرار ما لم يُقرر خلاف ذلك.</label>
+<button class="btn" type="submit">إرسال التظلم</button></form>`,
+
+complaint:()=>`${top('تقديم شكوى','step1',2)}<form class="pad" id="frm" novalidate><div class="card">
+${field('topic','موضوع الشكوى *',`<select class="fld" id="topic"><option value="">اختر</option>${['الأجور والمستحقات','بيئة العمل والسلامة','الإجازات والدوام','التأمينات والمزايا','النقل والترقية','المستندات والشهادات','أخرى'].map(o=>`<option>${o}</option>`).join('')}</select>`,'','اختر الموضوع.')}
+${field('what','ماذا حدث؟ *',`<textarea class="fld" id="what" placeholder="مثال: لم يُصرف راتب شهر أكتوبر حتى الآن"></textarea>`,'','اكتب ما حدث.')}
+<div class="g2">${field('since','متى بدأت؟ *',`<input class="fld" id="since" type="date">`,'','أدخل التاريخ.')}
+${field('want','المطلوب *',`<input class="fld" id="want" placeholder="مثال: صرف الراتب">`,'','اكتب ما تطلبه.')}</div>
+<div class="f"><label class="file" id="fl">${I.clip}<span>إرفاق مستندات (اختياري)</span><input type="file" id="att" hidden></label></div></div>
+<label class="ack" id="f-ack"><input type="checkbox" id="ack"> أقر بصحة البيانات الواردة في الشكوى.</label>
+<button class="btn" type="submit">إرسال الشكوى</button></form>`,
+
+
+done:()=>{const r=S.reqs.find(x=>x.id===V.id);return `<div class="pad" style="min-height:inherit;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:64px">
+<div style="width:88px;height:88px;border-radius:44px;background:var(--ok);color:#fff;display:grid;place-items:center"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<h1 style="margin:22px 0 4px;font-size:28px">استلمنا طلبك</h1><p class="muted" style="margin:0">٣ من ٣ – تم الإرسال بنجاح</p>
+<div class="card" style="width:100%;margin-top:24px;text-align:start"><div class="kv"><span>رقم الطلب</span><b dir="ltr" style="text-align:right">${r.id}</b><span>النوع</span><b>${TYPE[r.type]} – ${esc(r.title)}</b><span>الخطوة التالية</span><b>دراسة طلبك ثم الرد النهائي</b></div></div>
+<p class="muted">يصلك إشعار عند كل خطوة على رقم ${esc(ar(S.phone))}.</p>
+<div style="width:100%;margin-top:auto;display:grid;gap:10px"><button class="btn" data-open="${r.id}">متابعة الطلب</button><button class="btn ghost" data-go="home">العودة للرئيسية</button></div></div>`},
+
+mine:()=>{const f=V.f||'open';const L=S.reqs.filter(r=>r.worker===WORKER&&(f==='open'?!r.closed:r.closed)).sort((a,b)=>b.at-a.at);
+return `${top('طلباتي','home')}<div class="pad"><div class="chips" style="margin-top:0">${[['open','مفتوحة'],['closed','مكتملة']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-f="${k}">${t}</button>`).join('')}</div>
+<div class="list">${L.map(r=>reqRow(r,'worker')).join('')||'<p class="empty">لا توجد طلبات هنا.</p>'}</div></div>`},
+
+req:()=>{const r=S.reqs.find(x=>x.id===V.id);
+return `${top(TYPE[r.type]+' – '+esc(r.title),V.from||'home')}<div class="pad" style="padding-top:4px"><p class="muted" style="margin:0 52px 14px 0;font-size:13px"><span dir="ltr">${r.id}</span> • قُدّم ${fmt(r.at)}</p>
+<div style="background:var(--head);color:#fff;border-radius:20px;padding:18px 20px"><div class="row" style="color:#B7C4CC;font-size:14px"><span>${r.closed?'تم الانتهاء':'الحالة'}</span>${r.due&&!r.closed?`<span>الرد المتوقع قبل ${fmt(r.due)}</span>`:''}</div>
+<div style="font-size:24px;font-weight:700;margin-top:4px">${WSTATUS(r)[0]}</div></div>
+${r.result?`<div class="card res" style="margin-top:14px"><h2 style="margin-bottom:6px">الرد النهائي: ${esc(r.result.o)}</h2><p style="margin:0">${esc(r.result.t)}</p></div>`:''}
+<div class="card" style="margin-top:14px">${wtimeline(r)}</div>
+<div class="card" style="margin-top:14px"><h2>الرسائل</h2>${thread(r,'worker')}
+${r.closed?'':`<form class="send" data-send="worker"><label for="msg" class="sr">رسالتك</label><input class="fld" id="msg" placeholder="اكتب رسالة للفريق" autocomplete="off"><button class="ib" aria-label="إرسال">${I.sendI}</button></form>`}</div></div>`},
+
+faq:()=>{const c=V.c||'pay',q=(V.q||'').trim(),L=q?FAQ.filter(x=>(x.q+x.a).includes(q)):FAQ.filter(x=>x.c===c);
+return `${top('الإجابات الجاهزة','home')}<div class="pad"><label for="fq" class="sr">ابحث</label>
+<input class="fld" id="fq" placeholder="ابحث عن سؤالك…" value="${esc(V.q||'')}" style="border-radius:999px;padding:0 20px">
+<div class="chips">${CATS.map(([k,t])=>`<button class="chip ${!q&&c===k?'on':''}" data-c="${k}">${t}</button>`).join('')}</div>
+<div>${L.map((x,i)=>`<div class="q ${i===0?'open':''}"><button aria-expanded="${i===0}">${esc(x.q)}${I.down}</button><div>${esc(x.a)}</div></div>`).join('')||'<p class="empty">ما وجدنا سؤالاً مطابقاً.</p>'}</div>
+<button class="btn" data-go="step1" style="margin-top:16px">لم تجد إجابتك؟ قدّم طلباً</button></div>`},
+
+/* ---------- contract supervisor ---------- */
+svHome:()=>{const me=SV.find(x=>x.id===ME_SV);const L=S.reqs.filter(r=>r.sv===ME_SV);const f=V.f||'new';
+const groups={new:L.filter(r=>!r.closed&&r.stage===1),work:L.filter(r=>!r.closed&&r.stage===2),sent:L.filter(r=>!r.closed&&r.stage===3),done:L.filter(r=>r.closed)};
+return hero(me.name,'ناظر عقد • '+me.contract,'sv')+`<div class="float">${stats([[groups.new.length,'جديدة'],[groups.work.length,'قيد الدراسة','w'],[groups.sent.length,'مرفوعة للمجموعة'],[groups.done.length,'مكتملة','ok']])}</div>
+<div class="pad"><div class="chips" style="margin-top:4px">${[['new','جديدة'],['work','قيد الدراسة'],['sent','مرفوعة للمجموعة'],['done','مكتملة']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-sf="${k}">${t} (${ar(groups[k].length)})</button>`).join('')}</div>
+<div class="list">${groups[f].sort((a,b)=>(a.due||0)-(b.due||0)).map(r=>reqRow(r,'sv')).join('')||'<p class="empty">لا توجد طلبات هنا.</p>'}</div></div>`},
+
+svReq:()=>{const r=S.reqs.find(x=>x.id===V.id);
+let act='';
+if(!r.closed&&r.stage===1)act=`<div class="card act"><h2>الإجراء المطلوب</h2><p class="muted" style="margin:0 0 12px">ادرس الطلب مع الشركة خلال المدة المحددة، ثم ارفع الرد.</p><button class="btn" id="start">بدء الدراسة مع الشركة</button></div>`;
+if(!r.closed&&r.stage===2)act=`<form class="card act" id="final" novalidate><h2>رفع الرد إلى المجموعة</h2><p class="muted" style="margin:-6px 0 12px">يصل ردك إلى فريق المجموعة لمراجعته وصياغته قبل إرساله للعامل.</p>
+${field('out','النتيجة *',`<select class="fld" id="out"><option value="">اختر</option><option>تمت معالجة الطلب</option><option>قُبل التظلم وأُلغي القرار</option><option>قُبل التظلم جزئياً</option><option>لم تثبت المخالفة</option><option>رُفض التظلم</option></select>`,'','اختر النتيجة.')}
+${field('rep','ما تم مع الشركة والتوصية *',`<textarea class="fld" id="rep" placeholder="اكتب ما تم مع الشركة والنتيجة وتوصيتك"></textarea>`,'','اكتب الرد.')}
+<div class="f"><label class="file" id="fl2">${I.clip}<span>إرفاق مستند مع الرد (اختياري)</span><input type="file" id="att2" hidden></label></div>
+<button class="btn" type="submit">رفع الرد إلى المجموعة</button></form>`;
+if(!r.closed&&r.stage===3)act=`<div class="card act"><h2>رُفع ردك إلى المجموعة</h2><p class="muted" style="margin:0">يراجع فريق المجموعة ردك ويصوغه، ثم يرسله إلى العامل.</p></div>`;
+return `${top(TYPE[r.type]+' – '+esc(r.title),'svHome')}<div class="pad" style="padding-top:4px"><div class="row" style="margin:0 52px 14px 0"><span class="muted" style="font-size:13px"><span dir="ltr">${r.id}</span> • أُحيل ${fmt(r.log[1])}</span>${pill(r)}</div>
+${r.due&&!r.closed?`<div class="due ${late(r)?'bad':''}"><span>مدة الرد</span><b>قبل ${fmt(r.due)}</b>${dueTxt(r)}</div>`:''}
+${act}${svReplyCard(r)}${r.result?`<div class="card res" style="margin-top:14px"><h2 style="margin-bottom:6px">الرد المرسل للعامل: ${esc(r.result.o)}</h2><p style="margin:0">${esc(r.result.t)}</p></div>`:''}
+<div class="card" style="margin-top:14px"><h2>المستندات والملاحظات</h2><p class="muted" style="margin:-6px 0 12px;font-size:13px">تظهر لك ولفريق المجموعة فقط، ولا تظهر للعامل.</p>${docsList(r)}
+${r.closed?'':`<form id="docf" novalidate>${field('dnote','ملاحظة',`<textarea class="fld" id="dnote" placeholder="اكتب ملاحظة عن الطلب" style="min-height:80px"></textarea>`)}
+<div class="f"><label class="file" id="fl3">${I.clip}<span>إرفاق مستند (اختياري)</span><input type="file" id="att3" hidden></label></div>
+<button class="btn ghost" type="submit">إضافة</button></form>`}</div>
+${details(r)}
+<div class="card" style="margin-top:14px"><h2>المسار</h2>${timeline(r)}</div>
+<div class="card" style="margin-top:14px"><h2>المراسلات</h2>${thread(r,'sv')}
+${r.closed?'':`<form class="send" data-send="sv"><label for="msg" class="sr">رسالة للعامل</label><input class="fld" id="msg" placeholder="اطلب معلومة أو أرسل تحديثاً للعامل" autocomplete="off"><button class="ib" aria-label="إرسال">${I.sendI}</button></form>`}</div></div>`},
+
+
+dash:()=>{const A=S.reqs,ty=V.ty||'all',st=V.st||'all';
+const L=A.filter(r=>(ty==='all'||r.type===ty)&&(st==='all'||(st==='late'?late(r):st==='closed'?r.closed:where(r)===st&&!r.closed))).sort((a,b)=>b.at-a.at);
+const closed=A.filter(r=>r.closed&&r.log[4]);const avg=closed.length?Math.round(closed.reduce((s,r)=>s+(r.log[4]-r.at),0)/closed.length/DAY):0;
+const cnt=k=>A.filter(r=>!r.closed&&where(r)===k).length;
+const allE=A.flatMap(r=>events(r).map(e=>({...e,id:r.id}))).sort((a,b)=>b.at-a.at).slice(0,14);
+const nodes=[['worker','العامل','يقدّم الطلب',A.length,'مقدَّمة'],['team','فريق المجموعة','يراجع ويحيل',cnt('team'),'بانتظار الإحالة'],['sv','ناظر العقد','يستلم ويدرس',cnt('sv'),'لدى ناظر العقد'],['co','الشركة','تُدرس معها',cnt('co'),'قيد الدراسة'],['rev','مراجعة المجموعة','صياغة الرد',cnt('rev'),'بانتظار المراجعة'],['done','الرد النهائي','يصل للعامل',A.filter(r=>r.closed).length,'مكتملة']];
+return `<div class="dtop"><button class="ib" data-go="tmHome" aria-label="رجوع">${I.back}</button><div style="flex:1"><h1>لوحة المتابعة</h1><p class="muted" style="margin:0">كل الطلبات، وأين وصل كل طلب، ومن حوّله إلى من</p></div><span class="muted" style="font-size:13px">آخر تحديث ${tm(Date.now())}</span></div>
+<div class="dpad">
+<div class="kpis">${[[A.length,'إجمالي الطلبات',''],[A.filter(r=>r.type==='grievance').length,'تظلمات',''],[A.filter(r=>r.type==='complaint').length,'شكاوى',''],[A.filter(r=>!r.closed).length,'مفتوحة','w'],[A.filter(late).length,'متأخرة','bad'],[A.filter(r=>r.closed).length,'مكتملة','ok'],[avg,'متوسط أيام الإغلاق','']].map(([n,t,c])=>`<div class="kpi ${c}"><b>${ar(n)}</b><span>${t}</span></div>`).join('')}</div>
+<section class="card" style="margin-top:16px"><h2>مسار الطلب من البداية للنهاية</h2><p class="muted" style="margin:-6px 0 14px">الرقم في كل مرحلة = عدد الطلبات الموجودة فيها الآن</p>
+<div class="pipe">${nodes.map(([k,t,sub,n,lab],i)=>`<div class="node ${k}"><span class="nn">${ar(i+1)}</span><b>${t}</b><small>${sub}</small><div class="nc"><b>${ar(n)}</b><span>${lab}</span></div></div>`).join(`<div class="arr" aria-hidden="true">${AR}</div>`)}</div></section>
+<div class="dgrid">
+<section class="card"><div class="row" style="flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0">جميع الطلبات (${ar(L.length)})</h2>
+<div class="chips" style="margin:0">${[['all','الكل'],['grievance','تظلم'],['complaint','شكوى']].map(([k,t])=>`<button class="chip ${ty===k?'on':''}" data-dty="${k}">${t}</button>`).join('')}
+<select class="fld" id="dst" style="min-height:40px;width:auto;padding:0 12px;font-size:14px" aria-label="الحالة">${[['all','كل الحالات'],['team','بانتظار الإحالة'],['sv','لدى ناظر العقد'],['co','قيد الدراسة'],['rev','بانتظار المراجعة'],['late','متأخرة'],['closed','مكتملة']].map(([k,t])=>`<option value="${k}" ${st===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
+<div class="scroll"><table class="stack"><thead><tr><th>رقم الطلب</th><th>النوع</th><th>العامل</th><th>الشركة</th><th>ناظر العقد</th><th>عند من الآن</th><th>الحالة</th><th>الموعد</th></tr></thead><tbody>
+${L.map(r=>`<tr class="${late(r)?'lt':''} ${V.x===r.id?'sel':''}" data-x="${r.id}" tabindex="0"><td dir="ltr" style="text-align:right;white-space:nowrap">${r.id}</td><td>${TYPE[r.type]}</td><td>${esc(r.worker)}</td><td>${esc(r.company)}</td><td>${r.sv?svName(r.sv):'—'}</td><td><span class="who ${r.closed?'done':where(r)}">${r.closed?'أُغلق':P[where(r)]}</span></td><td>${pill(r)}</td><td style="white-space:nowrap">${r.closed?fmt(r.log[4]||r.due):r.due?fmt(r.due)+(late(r)?' • متأخر':''):'—'}</td></tr>
+${V.x===r.id?`<tr class="jr"><td colspan="8"><div class="journey"><b>مسار ${r.id}: ${TYPE[r.type]} – ${esc(r.title)}</b><ol>${events(r).map(e=>`<li><span class="jt">${fmt(e.at)} • ${tm(e.at)}</span>${flow(e)}<span>${esc(e.a)}</span></li>`).join('')}${r.closed?'':`<li class="nx"><span class="jt">التالي</span><span>${r.stage===0?'بانتظار إحالة الفريق':r.stage===1?'بانتظار بدء ناظر العقد للدراسة':r.stage===2?'بانتظار رفع ناظر العقد رده للمجموعة':'بانتظار مراجعة المجموعة وإرسال الرد للعامل'}${r.due&&r.stage<3?' قبل '+fmt(r.due):''}</span></li>`}</ol><button class="chip" data-open2="${r.id}">فتح الطلب</button></div></td></tr>`:''}`).join('')||'<tr><td colspan="8" class="empty">لا توجد طلبات بهذه التصفية.</td></tr>'}
+</tbody></table></div><p class="muted" style="font-size:13px;margin:10px 0 0">اضغط على أي طلب لعرض خطواته كاملة من وإلى.</p></section>
+<section class="card"><h2>سجل الحركة</h2><ol class="log">${allE.map(e=>`<li><div class="row"><span dir="ltr" class="muted" style="font-size:13px">${e.id}</span><span class="muted" style="font-size:12px">${fmt(e.at)} • ${tm(e.at)}</span></div>${flow(e)}<div style="font-size:14px">${esc(e.a)}</div></li>`).join('')}</ol></section>
+</div></div>`},
+
+/* ---------- group team ---------- */
+tmHome:()=>{const f=V.f||'wait';const A=S.reqs;
+const groups={wait:A.filter(r=>!r.closed&&r.stage===0),rev:A.filter(r=>!r.closed&&r.stage===3),sv:A.filter(r=>!r.closed&&(r.stage===1||r.stage===2)),done:A.filter(r=>r.closed)};
+return hero('فريق عمل خدمات العاملين - تكويت العقود','إحالة الطلبات ومتابعتها','team')+`<div class="float">${stats([[groups.wait.length,'بانتظار الإحالة'],[groups.rev.length,'بانتظار المراجعة','w'],[groups.sv.length,'لدى ناظر العقد'],[A.filter(late).length,'متأخرة','bad']])}</div>
+<div class="pad"><button class="btn ghost" data-go="dash" style="margin-bottom:6px">${I.list} لوحة المتابعة: كل الطلبات ومسارها</button><div class="chips" style="margin-top:4px">${[['wait','بانتظار الإحالة'],['rev','بانتظار المراجعة'],['sv','لدى ناظر العقد'],['done','مكتملة']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-tf="${k}">${t} (${ar(groups[k].length)})</button>`).join('')}</div>
+<div class="list">${groups[f].sort((a,b)=>b.at-a.at).map(r=>reqRow(r,'team')+(r.sv&&f==='sv'?'':'')).join('')||'<p class="empty">لا توجد طلبات هنا.</p>'}</div></div>`},
+
+tmReq:()=>{const r=S.reqs.find(x=>x.id===V.id);let act='';
+if(!r.closed&&r.stage===0)act=`<form class="card act" id="refer" novalidate><h2>إحالة إلى ناظر العقد</h2>
+${field('svsel','ناظر العقد *',`<select class="fld" id="svsel">${SV.map(s=>`<option value="${s.id}">${s.name} – ${s.contract}</option>`).join('')}</select>`)}
+${field('dur','مدة الرد *',`<select class="fld" id="dur"><option value="3">٣ أيام عمل</option><option value="5" selected>٥ أيام عمل</option><option value="7">٧ أيام عمل</option></select>`)}
+${field('rnote','ملاحظة لناظر العقد',`<textarea class="fld" id="rnote" placeholder="اختياري"></textarea>`)}
+<button class="btn" type="submit">إحالة الطلب</button></form>`;
+if(!r.closed&&r.stage===3)act=`<form class="card act" id="review" novalidate><h2>مراجعة الرد وإرساله للعامل</h2><p class="muted" style="margin:-6px 0 12px">راجع رد ناظر العقد وعدّل صياغته، ثم أرسله للعامل.</p>
+${field('rout','النتيجة *',`<select class="fld" id="rout">${['تمت معالجة الطلب','قُبل التظلم وأُلغي القرار','قُبل التظلم جزئياً','لم تثبت المخالفة','رُفض التظلم'].map(o=>`<option ${r.svReply&&r.svReply.o===o?'selected':''}>${o}</option>`).join('')}</select>`)}
+${field('rtext','الرد النهائي للعامل *',`<textarea class="fld" id="rtext" style="min-height:140px">${esc(r.svReply?r.svReply.t:'')}</textarea>`,'هذا النص يصل للعامل كما تكتبه.','اكتب الرد.')}
+<button class="btn" type="submit">إرسال الرد للعامل</button><button class="btn ghost" type="button" id="back2sv" style="margin-top:10px">إعادته لناظر العقد للاستكمال</button></form>`;
+return `${top(TYPE[r.type]+' – '+esc(r.title),V.back||'tmHome')}<div class="pad" style="padding-top:4px"><div class="row" style="margin:0 52px 14px 0"><span class="muted" style="font-size:13px"><span dir="ltr">${r.id}</span> • قُدّم ${fmt(r.at)}</span>${pill(r)}</div>
+${r.sv?`<div class="due ${late(r)?'bad':''}"><span>ناظر العقد</span><b>${svName(r.sv)}</b>${dueTxt(r)}</div>`:''}
+${act}${svReplyCard(r)}${r.result?`<div class="card res" style="margin-top:14px"><h2 style="margin-bottom:6px">الرد المرسل للعامل: ${esc(r.result.o)}</h2><p style="margin:0">${esc(r.result.t)}</p></div>`:''}
+${r.sv?`<div class="card" style="margin-top:14px"><h2>مستندات وملاحظات ناظر العقد</h2>${docsList(r)}</div>`:''}
+${details(r)}
+<div class="card" style="margin-top:14px"><h2>المسار</h2>${timeline(r)}</div>
+<div class="card" style="margin-top:14px"><h2>المراسلات</h2>${thread(r,'team')}
+${r.closed?'':`<form class="send" data-send="team"><label for="msg" class="sr">رسالة</label><input class="fld" id="msg" placeholder="رسالة للعامل" autocomplete="off"><button class="ib" aria-label="إرسال">${I.sendI}</button></form>`}</div></div>`}
+};
+
+function render(){
+const role=S.role;app.classList.toggle('wide',V.v==='dash');document.querySelector('.demo').classList.toggle('wide',V.v==='dash');
+document.getElementById('who').textContent=role?{worker:'أنت الآن: العامل',sv:'أنت الآن: ناظر العقد',team:'أنت الآن: فريق عمل خدمات العاملين - تكويت العقود'}[role]:'نسخة تجريبية • بيانات وهمية';
+document.getElementById('switch').hidden=!role;
+app.innerHTML=views[V.v]()+(sheet==='hawiyati'?`<div class="sheet" role="dialog" aria-modal="true" aria-label="هويتي"><div style="text-align:center"><b style="font-size:18px">تطبيق هويتي</b><p class="muted">طلب دخول إلى «منصة طلبات العاملين». وافق ببصمتك لإكمال الدخول.</p><div class="spin" aria-hidden="true"></div><button class="btn" id="approve" style="margin-top:16px">موافقة ببصمة الإصبع</button><button class="btn ghost" id="cancel" style="margin-top:10px">إلغاء</button></div></div>`:'')
++(sheet.startsWith('pw:')?`<div class="sheet" role="dialog" aria-modal="true" aria-label="كلمة المرور"><form id="pwf" novalidate><b style="font-size:18px;display:block;margin-bottom:4px">${sheet==='pw:sv'?'دخول ناظر العقد':'دخول فريق عمل خدمات العاملين - تكويت العقود'}</b><p class="muted" style="margin:0 0 14px">أدخل اسم المستخدم وكلمة المرور التجريبية.</p>
+${field('un','اسم المستخدم',`<input class="fld" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr">`)}
+${field('pw','كلمة المرور',`<input class="fld" id="pw" type="password" autocomplete="current-password" dir="ltr">`,'','اسم المستخدم أو كلمة المرور غير صحيحة.')}
+<button class="btn" type="submit" style="margin-top:4px">دخول</button><button class="btn ghost" type="button" id="cancel" style="margin-top:10px">إلغاء</button></form></div>`:'')
++(sheet==='notes'?`<div class="sheet" role="dialog" aria-modal="true" aria-label="الإشعارات"><div><div class="row"><b style="font-size:18px">الإشعارات</b><button class="ib" id="cancel" aria-label="إغلاق">✕</button></div>${S.notes.filter(n=>n.to===role).reverse().map(n=>`<div style="padding:12px 0;border-top:1px solid var(--line)"><div>${esc(n.t)}</div><div class="muted" style="font-size:13px">${fmt(n.at)} • ${tm(n.at)}</div></div>`).join('')||'<p class="muted">لا توجد إشعارات.</p>'}</div></div>`:'');
+bind();app.querySelectorAll('table.stack').forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr[data-x]').forEach(tr=>[...tr.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});}
+
+const $=id=>document.getElementById(id);
+const val=id=>{const e=$(id);return e?e.value.trim():''};
+const need=(ok,id)=>{$('f-'+id)?.classList.toggle('bad',!ok);return ok};
+function submit(type){
+let ok=true,title='',fields=[];
+if(type==='grievance'){const k=val('known');const d=k?Math.floor((+today-+new Date(k))/DAY):-1;
+ ok=need(!!val('dtype'),'dtype')&ok;ok=need(!!val('dno'),'dno')&ok;ok=need(!!val('ddate')&&val('ddate')<=k||!!val('ddate')&&!k,'ddate')&ok;ok=need(k&&d>=0&&d<=60,'known')&ok;ok=need(!!val('why'),'why')&ok;
+ if(k&&(d>60||d<0))document.querySelector('#f-known .err').textContent=d>60?'انتهت مدة التظلم (٦٠ يوماً من العلم بالقرار).':'التاريخ لا يمكن أن يكون في المستقبل.';
+ title=val('dtype');if(ok)fields=[['نوع القرار',title],['رقم القرار',val('dno')],['تاريخ القرار',fmt(val('ddate'))],['تاريخ العلم بالقرار',fmt(k)],['أسباب التظلم',val('why')]].concat($('att').files.length?[['المرفق',$('att').files[0].name]]:[])}
+if(type==='complaint'){ok=need(!!val('topic'),'topic')&ok;ok=need(!!val('what'),'what')&ok;ok=need(!!val('since'),'since')&ok;ok=need(!!val('want'),'want')&ok;
+ title=val('what').slice(0,32);if(ok)fields=[['الموضوع',val('topic')],['ماذا حدث؟',val('what')],['متى بدأت؟',fmt(val('since'))],['المطلوب',val('want')]].concat($('att').files.length?[['المرفق',$('att').files[0].name]]:[])}
+const ack=$('ack').checked;$('f-ack').style.color=ack?'':'var(--err)';
+if(!ok||!ack){toast(!ack&&ok?'يلزم الإقرار بصحة البيانات قبل الإرسال.':'أكمل الحقول المطلوبة.');return}
+const n=String(152+S.reqs.length+Math.floor(Math.random()*30)).padStart(4,'0'),now=Date.now();
+const r={id:'WK-2026-'+n,worker:WORKER,company:S.company,contract:S.contract,type,title,at:now,stage:0,log:[now],fields,msgs:[]};
+S.reqs.push(r);note('worker',`استلمنا طلبك ${r.id}`);note('team',`طلب جديد ${r.id} بانتظار الإحالة`);save();go('done',{id:r.id});}
+
+function bind(){
+app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go({worker:'req',sv:'svReq',team:'tmReq'}[S.role],{id:b.dataset.open,from:V.v==='mine'?'mine':'home'}));
+app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{sheet='pw:'+b.dataset.role;render();setTimeout(()=>$('un')?.focus(),50)});
+if($('pwf'))$('pwf').onsubmit=e=>{e.preventDefault();const role=sheet.slice(3);const c=CREDS[role];if(val('un').toLowerCase()!==c.u||$('pw').value!==c.p){$('f-pw').classList.add('bad');$('pw').value='';$('pw').focus();return}
+ S.role=role;save();go(role==='sv'?'svHome':'tmHome');toast(role==='sv'?'دخلت بوابة ناظر العقد':'دخلت بوابة فريق عمل خدمات العاملين - تكويت العقود')};
+if($('hawiyati'))$('hawiyati').onclick=()=>{sheet='hawiyati';render()};
+if($('approve'))$('approve').onclick=()=>{$('approve').textContent='جارٍ التحقق…';setTimeout(()=>{S.role='worker';save();if(S.policyAt){go('home');toast('أهلاً بك، تم الدخول عبر هويتي')}else go('policy')},900)};
+if($('cancel'))$('cancel').onclick=()=>{sheet='';render()};
+if($('bell'))$('bell').onclick=()=>{sheet='notes';S.notes.forEach(n=>{if(n.to===S.role)n.read=true});save();render()};
+app.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{const p=val('phone');let ok=need(/^[569]\d{7}$/.test(p),'phone');ok=need(!!val('company'),'company')&&ok;ok=need(!!val('contract'),'contract')&&ok;
+ S.phone=p;S.company=val('company');S.contract=val('contract');save();
+ if(ok)go(b.dataset.type);else{const miss=[!/^[569]\d{7}$/.test(p)&&'رقم الهاتف',!val('company')&&'اسم الشركة',!val('contract')&&'رقم العقد'].filter(Boolean);toast('أكمل '+miss.join(' و')+' قبل المتابعة.');app.querySelector('.f.bad .fld')?.focus()}});
+if($('phone'))$('phone').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
+if($('known'))$('known').onchange=e=>{const d=Math.floor((+today-+new Date(e.target.value))/DAY);$('left').textContent=d>=0&&d<=60?`ضمن المدة: باقي ${ar(60-d)} يوماً للتقديم`:'';need(true,'known')};
+if($('att'))$('att').onchange=e=>{const f=e.target.files[0],l=$('fl');l.classList.toggle('has',!!f);l.querySelector('span').textContent=f?'✓ '+f.name:'إرفاق ملف';need(true,'att')};
+app.querySelectorAll('.fld').forEach(f=>f.addEventListener('input',()=>f.closest('.f')?.classList.remove('bad')));
+if($('frm'))$('frm').onsubmit=e=>{e.preventDefault();submit(V.v)};
+app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>go('mine',{f:b.dataset.f}));
+app.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>go('svHome',{f:b.dataset.sf}));
+app.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>go('tmHome',{f:b.dataset.tf}));
+app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{V={v:'faq',c:b.dataset.c};render()});
+if($('fq'))$('fq').oninput=e=>{V.q=e.target.value;const p=e.target.selectionStart;render();const n=$('fq');n.focus();n.setSelectionRange(p,p)};
+app.querySelectorAll('.q>button').forEach(b=>b.onclick=()=>{const q=b.parentElement;q.classList.toggle('open');b.setAttribute('aria-expanded',q.classList.contains('open'))});
+app.querySelectorAll('[data-dty]').forEach(b=>b.onclick=()=>{V.ty=b.dataset.dty;V.x=null;render()});
+if($('dst'))$('dst').onchange=e=>{V.st=e.target.value;V.x=null;render()};
+app.querySelectorAll('[data-x]').forEach(t=>{const f=()=>{V.x=V.x===t.dataset.x?null:t.dataset.x;render()};t.onclick=f;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+app.querySelectorAll('[data-open2]').forEach(b=>b.onclick=e=>{e.stopPropagation();go('tmReq',{id:b.dataset.open2,back:'dash'})});
+if($('polgo'))$('polgo').onclick=()=>{if(!$('polok').checked){$('f-pol').style.color='var(--err)';toast('يلزم الموافقة على السياسة للمتابعة.');return}S.policyAt=Date.now();save();go('home');toast('أهلاً بك في منصة طلبات العاملين')};
+if($('polno'))$('polno').onclick=()=>{S.role=null;save();go('login');toast('لا يمكن استخدام المنصة دون الموافقة على السياسة.')};
+const R=()=>S.reqs.find(x=>x.id===V.id);
+app.querySelectorAll('[data-send]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const t=val('msg');if(!t)return;const by=f.dataset.send,r=R();r.msgs.push({by,t,at:Date.now()});
+ if(by!=='worker')note('worker',`رسالة جديدة على طلبك ${r.id}`);else{note('team',`رد من العامل على ${r.id}`);if(r.sv)note('sv',`رد من العامل على ${r.id}`)}
+ save();render();toast('أُرسلت الرسالة')});
+if($('start'))$('start').onclick=()=>{const r=R();r.stage=2;r.log[2]=Date.now();note('team',`بدأ ناظر العقد دراسة ${r.id}`);save();render();toast('تم تحديث الحالة، ووصل العامل إشعار')};
+if($('final'))$('final').onsubmit=e=>{e.preventDefault();const ok=need(!!val('out'),'out')&need(!!val('rep'),'rep');if(!ok)return;const r=R(),now=Date.now();
+ const fl=$('att2').files[0];r.svReply={o:val('out'),t:val('rep'),at:now,file:fl?fl.name:''};r.stage=3;r.log[3]=now;
+ note('team',`رفع ناظر العقد رده على ${r.id} وهو بانتظار مراجعتكم`);save();render();toast('رُفع ردك إلى المجموعة للمراجعة')};
+['att2','att3'].forEach((id,k)=>{if($(id))$(id).onchange=e=>{const f=e.target.files[0],l=$(['fl2','fl3'][k]);l.classList.toggle('has',!!f);l.querySelector('span').textContent=f?'✓ '+f.name:'إرفاق مستند'}});
+if($('docf'))$('docf').onsubmit=e=>{e.preventDefault();const r=R(),now=Date.now(),f=$('att3').files[0],t=val('dnote');if(!f&&!t){toast('اكتب ملاحظة أو أرفق مستنداً.');return}
+ r.docs=r.docs||[];if(f)r.docs.push({kind:'file',t:f.name,at:now});if(t)r.docs.push({kind:'note',t,at:now});note('team',`أضاف ناظر العقد ${f&&t?'مستنداً وملاحظة':f?'مستنداً':'ملاحظة'} على ${r.id}`);save();render();toast('أُضيفت إلى الطلب')};
+if($('review'))$('review').onsubmit=e=>{e.preventDefault();if(!need(!!val('rtext'),'rtext'))return;const r=R(),now=Date.now();
+ r.result={o:val('rout'),t:val('rtext')};r.closed=true;r.stage=4;r.log[4]=now;r.msgs.push({by:'team',t:'الرد النهائي: '+val('rout')+' — '+val('rtext'),at:now});
+ note('worker',`وصل الرد النهائي على طلبك ${r.id}`);if(r.sv)note('sv',`أرسلت المجموعة الرد النهائي على ${r.id}`);save();render();toast('أُرسل الرد إلى العامل')};
+if($('back2sv'))$('back2sv').onclick=()=>{const r=R(),now=Date.now();r.stage=2;r.log.length=3;r.due=addWork(now,3);r.svReply=null;note('sv',`أعادت المجموعة الطلب ${r.id} لاستكمال الدراسة`);save();render();toast('أُعيد الطلب لناظر العقد')};
+if($('refer'))$('refer').onsubmit=e=>{e.preventDefault();const r=R(),now=Date.now();r.sv=val('svsel');r.stage=1;r.log[1]=now;r.due=addWork(now,+val('dur'));
+if(val('rnote'))r.note=val('rnote');
+ note('worker',`طلبك ${r.id} قيد الدراسة`);note('sv',`أُحيل إليك طلب جديد ${r.id}`);save();render();toast('أُحيل الطلب إلى '+svName(r.sv))};
+}
+$('reset').onclick=()=>{try{localStorage.removeItem('wk-demo5')}catch(e){}S=seed();go('login')};
+$('switch').onclick=()=>{S.role=null;save();go('login')};
+render();
+
+}
+</script>
+</body>
+</html>
